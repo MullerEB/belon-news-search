@@ -174,7 +174,7 @@ def cmd_sign(a):
 
 def cmd_verify(a):
     out = Path(a.dir)
-    pub = base64.b64decode(os.environ.get("BELON_UPDATE_PUBKEY") or U.PUBLIC_KEY)
+    pub = base64.b64decode(os.environ.get("NEWS_SEARCH_UPDATE_PUBKEY") or U.PUBLIC_KEY)
     m = U.verify_manifest((out / "manifest.json").read_bytes(), (out / "manifest.json.sig").read_bytes(), pub)
     pkg = out / m["package"]["name"]
     if U.sha256_file(pkg) != m["package"]["sha256"] or pkg.stat().st_size != m["package"]["size"]:

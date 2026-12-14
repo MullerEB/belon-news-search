@@ -22,7 +22,7 @@ from .fx import get_fx
 from . import updates
 from .store import get_store
 
-app = FastAPI(title="Belon News Search", version=updates.current_version())
+app = FastAPI(title="News Search", version=updates.current_version())
 JOBS: "OrderedDict[str, SearchJob | dict]" = OrderedDict()
 MAX_RANGE_DAYS = 92
 DRAINING = {"on": False}  # atualização: não aceita novas pesquisas
@@ -158,7 +158,7 @@ def _local_ui(request: Request) -> None:
     host = (request.headers.get("host") or "").rsplit(":", 1)[0]
     origin = request.headers.get("origin")
     o_host = origin.split("://", 1)[-1].rsplit(":", 1)[0] if origin else None
-    if host not in LOOPBACK or (origin and o_host not in LOOPBACK) or request.headers.get("x-belon") != "1":
+    if host not in LOOPBACK or (origin and o_host not in LOOPBACK) or request.headers.get("x-news-search") != "1":
         raise HTTPException(403, "Requisição não autorizada.")
 
 

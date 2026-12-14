@@ -1,4 +1,4 @@
-﻿# Belon News Search — abre a pesquisa: inicia o motor local em segundo plano (se ainda não estiver no ar) e abre o
+﻿# News Search — abre a pesquisa: inicia o motor local em segundo plano (se ainda não estiver no ar) e abre o
 # navegador em http://127.0.0.1:<porta>. É o que o atalho da área de trabalho executa.
 param([int]$Porta = 8000, [switch]$SemNavegador)
 $ErrorActionPreference = "Stop"
@@ -9,7 +9,7 @@ $data = Join-Path $backend "data"
 $url = "http://127.0.0.1:$Porta"
 
 function Aviso($msg) {
-    (New-Object -ComObject WScript.Shell).Popup($msg, 0, "Belon News Search", 48) | Out-Null
+    (New-Object -ComObject WScript.Shell).Popup($msg, 0, "News Search", 48) | Out-Null
     Write-Host $msg
 }
 function NoAr {
@@ -17,7 +17,7 @@ function NoAr {
 }
 
 if (-not (NoAr)) {
-    if (-not (Test-Path $venvPy)) { Aviso "O Belon News Search ainda não foi instalado neste computador. Rode instalar.cmd primeiro."; exit 1 }
+    if (-not (Test-Path $venvPy)) { Aviso "O News Search ainda não foi instalado neste computador. Rode instalar.cmd primeiro."; exit 1 }
     New-Item -ItemType Directory -Force $data | Out-Null
     $p = Start-Process -FilePath $venvPy -WorkingDirectory $backend -WindowStyle Hidden -PassThru `
         -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "$Porta") `

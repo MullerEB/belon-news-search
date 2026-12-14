@@ -1,4 +1,4 @@
-# Belon News Search — Projeto Piloto (motor "Global News Intelligence")
+# News Search — Projeto Piloto (motor "Global News Intelligence")
 
 Motor local de inteligência jornalística: encontra notícias reais publicadas num intervalo de datas
 em 40 veículos (BR, US, AO, ES) e as apresenta por categoria em três colunas: **Notícia** (título clicável) |
@@ -18,9 +18,9 @@ cd ..; .\start.ps1
 ```
 
 Outro computador (sem pré-requisitos): `instalar.cmd` → `instalar.ps1`, 6 etapas idempotentes e retomáveis (downloads
-`.part` com HTTP Range em `%LOCALAPPDATA%\BelonNewsSearch\downloads`). Python: reutiliza 3.11–3.13 x64 (venv, PEP 514,
+`.part` com HTTP Range em `%LOCALAPPDATA%\NewsSearch\downloads`). Python: reutiliza 3.11–3.13 x64 (venv, PEP 514,
 `py`, PATH); senão, CPython oficial da PSF no nuget.org (versão e SHA-512 fixados em `instalar.ps1`; Authenticode PSF
-em python.exe/dlls) extraído em `%LOCALAPPDATA%\Programs\BelonNewsSearch\Python313`: sem MSI, PATH ou registro (o
+em python.exe/dlls) extraído em `%LOCALAPPDATA%\Programs\NewsSearch\Python313`: sem MSI, PATH ou registro (o
 instalador .exe por usuário sobrescreveria a chave PEP 514 `HKCU\…\PythonCore\3.13` de outro Python, como o da
 Microsoft Store). Depois: venv, pip, modelos Argos (extração em pasta temporária e troca atômica), fastembed, atalho.
 Ao atualizar o Python: trocar `$PyVersion` e `$PySha512` (campo `packageHash` do catálogo nuget.org). O atalho e
@@ -36,10 +36,10 @@ destacado). O atualizador: manifesto assinado (Ed25519; chave pública em `updat
 protegidas, hash por arquivo) → venv novo só se `requirements.txt` mudou → drain (`/api/update/drain`, token) →
 shutdown → serve o progresso na mesma porta → backup (arquivos, venv, SQLite via API de backup) → aplica → reinicia e
 valida versão + `/api/catalog`; falha ⇒ rollback. Downgrade recusado; trava `data/update/update.lock`. POSTs exigem
-Host/Origin locais + `X-Belon: 1` (anti-CSRF). Migrações de banco: acrescentar em `store._MIGRATIONS` (user_version).
+Host/Origin locais + `X-News-Search: 1` (anti-CSRF). Migrações de banco: acrescentar em `store._MIGRATIONS` (user_version).
 Release: `.github/workflows/release.yml` (workflow_dispatch, só dono + main) usa `tools/release.py`
 (validate/audit/package/sign/verify). Testes: `python -m unittest discover -s tests`. Para testar o fluxo localmente,
-`BELON_UPDATE_API`/`BELON_UPDATE_PUBKEY` aceitam só 127.0.0.1.
+`NEWS_SEARCH_UPDATE_API`/`NEWS_SEARCH_UPDATE_PUBKEY` aceitam só 127.0.0.1.
 
 Desenvolvimento da interface: `npm run dev` em `frontend/` (http://localhost:5173, proxy `/api` → :8000).
 

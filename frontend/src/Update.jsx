@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // Atualização automática: notificação ao abrir, verificação manual, progresso real e mensagem de sucesso.
 // O texto das novidades vem do GitHub: é exibido como texto puro (nunca como HTML).
 
-const LATER_KEY = "belon-update-later";
-const POST = { method: "POST", headers: { "X-Belon": "1" } };
+const LATER_KEY = "news-search-update-later";
+const POST = { method: "POST", headers: { "X-News-Search": "1" } };
 
 async function getJSON(url) {
   const r = await fetch(url, { cache: "no-store" });
@@ -156,7 +156,7 @@ export function UpdateLayer({ u }) {
       <Frame label="Resultado da atualização">
         <Head
           kicker={ok ? "Atualização concluída" : "Atualização não aplicada"}
-          title={ok ? `Belon News Search ${u.done.to}` : "A versão anterior foi mantida"}
+          title={ok ? `News Search ${u.done.to}` : "A versão anterior foi mantida"}
         />
         <div className="space-y-2 px-6 py-5 text-[13px]">
           {ok ? (
@@ -180,7 +180,7 @@ export function UpdateLayer({ u }) {
   if (u.modal && u.info?.available) {
     return (
       <Frame label="Nova atualização disponível">
-        <Head kicker="Belon News Search" title="Nova atualização disponível" />
+        <Head kicker="News Search" title="Nova atualização disponível" />
         <div className="px-6 py-4">
           <div className="grid grid-cols-2 border border-ink text-center">
             <div className="border-r border-ink px-3 py-2">

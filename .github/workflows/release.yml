@@ -104,5 +104,5 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/release"
           gh release create "v$VERSION" \
-            "belon-news-search-$VERSION.zip" manifest.json manifest.json.sig SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --title "Belon News Search $VERSION" --notes-file CHANGELOG.txt --latest
+            "news-search-$VERSION.zip" manifest.json manifest.json.sig SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "News Search $VERSION" --notes-file CHANGELOG.txt --latest

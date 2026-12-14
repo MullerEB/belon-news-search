@@ -356,7 +356,7 @@ export default function App() {
         <header className="border-b-[3px] border-double border-ink pb-4 pt-7 text-center sm:pb-5 sm:pt-10">
           <Kicker className="mb-2 sm:mb-3">Inteligência jornalística · Busca internacional de notícias</Kicker>
           <h1 className="font-display text-[clamp(2.4rem,9vw,5.6rem)] font-black leading-[0.95] tracking-[-0.01em]">
-            Belon News Search
+            News Search
           </h1>
         </header>
 
@@ -561,7 +561,7 @@ export default function App() {
         </div>
 
         <footer className="mt-16 border-t-[3px] border-double border-ink py-4 text-center text-[10.5px] uppercase tracking-[0.16em] text-ink/45">
-          Belon News Search · títulos e links dos próprios veículos · sem resumos nem conteúdo gerado
+          News Search · títulos e links dos próprios veículos · sem resumos nem conteúdo gerado
           <VersionLine u={upd} version={catalog?.version} />
         </footer>
         <UpdateLayer u={upd} />

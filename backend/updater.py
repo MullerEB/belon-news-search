@@ -1,4 +1,4 @@
-"""Atualizador do Belon News Search (somente biblioteca padrão).
+"""Atualizador do News Search (somente biblioteca padrão).
 
 Dois usos:
 - importado pelo backend e por tools/release.py: versão, assinatura Ed25519, manifesto, extração segura;
@@ -33,14 +33,14 @@ REPO = "MullerEB/belon-news-search"
 API = "https://api.github.com"
 # Chave pública da assinatura dos releases (a privada fica só no segredo RELEASE_SIGNING_KEY do GitHub Actions).
 PUBLIC_KEY = "uGI7NYk0ArP/M3e6EfwPOfKxmtLxpH6qQzKPKcrxDw8="
-PACKAGE_NAME = "belon-news-search"
+PACKAGE_NAME = "news-search"
 INSTALLED_MANIFEST = "release-manifest.json"
 # Nunca tocados por uma atualização (histórico, cache, modelos, ambiente, repositório Git).
 PROTECTED = ("backend/data/", "backend/models/", "backend/.venv", ".git/", "frontend/node_modules/", ".github/")
 PRESERVE_IF_EDITED = ("backend/config/",)  # configurações editadas localmente
 MAX_PACKAGE = 300 * 2**20
 MAX_UNPACKED = 600 * 2**20
-UA = "BelonNewsSearch-Updater"
+UA = "NewsSearch-Updater"
 
 
 # ── versão ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -169,11 +169,11 @@ def _loopback(url: str) -> bool:
 
 
 def settings() -> dict:
-    """API e chave oficiais. BELON_UPDATE_API/BELON_UPDATE_PUBKEY só valem apontando para 127.0.0.1 (testes)."""
+    """API e chave oficiais. NEWS_SEARCH_UPDATE_API/NEWS_SEARCH_UPDATE_PUBKEY só valem apontando para 127.0.0.1 (testes)."""
     api, key, test = API, PUBLIC_KEY, False
-    alt = os.environ.get("BELON_UPDATE_API", "")
+    alt = os.environ.get("NEWS_SEARCH_UPDATE_API", "")
     if alt and _loopback(alt):
-        api, key, test = alt.rstrip("/"), os.environ.get("BELON_UPDATE_PUBKEY", PUBLIC_KEY), True
+        api, key, test = alt.rstrip("/"), os.environ.get("NEWS_SEARCH_UPDATE_PUBKEY", PUBLIC_KEY), True
     return {"api": api, "pubkey": base64.b64decode(key), "test": test,
             "latest_url": f"{api}/repos/{REPO}/releases/latest"}
 
@@ -468,12 +468,12 @@ class Progress:
         self.save()
 
 
-_PAGE = """<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Belon News Search — atualizando</title>
+_PAGE = """<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>News Search — atualizando</title>
 <style>body{margin:0;background:#f8f5ee;color:#141414;font-family:Montserrat,Arial,sans-serif}
 main{max-width:520px;margin:18vh auto;padding:28px;border:1px solid #141414;background:#fff}
 h1{font-family:'Playfair Display',Georgia,serif;font-size:28px;margin:0 0 14px}
 .bar{height:10px;border:1px solid #141414}.bar i{display:block;height:100%;background:#141414;width:0}
-p{font-size:13px}</style><main><h1>Atualizando o Belon News Search</h1><div class="bar"><i id="b"></i></div>
+p{font-size:13px}</style><main><h1>Atualizando o News Search</h1><div class="bar"><i id="b"></i></div>
 <p id="t">Aguarde…</p></main><script>
 async function tick(){try{const s=await (await fetch('/api/update/progress',{cache:'no-store'})).json();
 document.getElementById('b').style.width=s.percent+'%';document.getElementById('t').textContent=
@@ -534,7 +534,7 @@ class Updater:
     # utilitários
     def _api(self, method: str, path: str, timeout: float = 10) -> dict:
         req = urllib.request.Request(self.base + path, method=method, data=b"" if method == "POST" else None,
-                                     headers={"X-Update-Token": self.job["token"], "X-Belon": "1"})
+                                     headers={"X-Update-Token": self.job["token"], "X-News-Search": "1"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read() or b"{}")
 

@@ -1,4 +1,4 @@
-﻿# Belon News Search — instalador (duplo clique em instalar.cmd). Pode ser repetido: retoma de onde parou e não
+﻿# News Search — instalador (duplo clique em instalar.cmd). Pode ser repetido: retoma de onde parou e não
 # baixa de novo o que já está instalado e íntegro.
 #   1. Python compatível (3.11–3.13, 64 bits): usa um existente; senão baixa a distribuição OFICIAL portátil do
 #      CPython publicada pela Python Software Foundation no nuget.org (listada em docs.python.org > Using Python on
@@ -7,12 +7,12 @@
 #      associações: nenhuma outra versão do Python é alterada. Para remover: apagar a pasta.
 #   2. Ambiente virtual (backend\.venv)          3. Dependências (pip)
 #   4. Modelos de tradução (índice oficial Argos) 5. Modelo de classificação (fastembed)
-#   6. Atalho "Belon News Search" na área de trabalho
+#   6. Atalho "News Search" na área de trabalho
 # Nada aqui altera políticas de segurança do Windows de forma permanente nem exige administrador.
 param(
     [switch]$SemAtalho,
     [string]$PastaAtalho = [Environment]::GetFolderPath("Desktop"),
-    [switch]$IgnorarPythonExistente   # testes: força o Python próprio do Belon News Search
+    [switch]$IgnorarPythonExistente   # testes: força o Python próprio do News Search
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -25,8 +25,8 @@ $PyUrl     = "https://api.nuget.org/v3-flatcontainer/python/$PyVersion/python.$P
 # SHA-512 (base64) publicado pelo nuget.org para python.$PyVersion.nupkg (campo packageHash do catálogo oficial)
 $PySha512  = "DmZ5KLtPGVc8bNiPZRM7LgeyQ6XHFvM1tWqma7nsb4IyglbSLDop4joCdqxcam14YhH+q1JIkK0eVmKRlsaynA=="
 $PySigner  = "O=Python Software Foundation"
-$PyHome    = Join-Path $env:LOCALAPPDATA "Programs\BelonNewsSearch\Python313"   # pasta exclusiva (escopo do usuário)
-$Cache     = Join-Path $env:LOCALAPPDATA "BelonNewsSearch\downloads"
+$PyHome    = Join-Path $env:LOCALAPPDATA "Programs\NewsSearch\Python313"   # pasta exclusiva (escopo do usuário)
+$Cache     = Join-Path $env:LOCALAPPDATA "NewsSearch\downloads"
 $ArgosPairs = @("en_pb-1_9", "es_pt-1_0")
 
 $root    = $PSScriptRoot
@@ -52,7 +52,7 @@ function Get-Download([string]$url, [string]$dest, [string]$label) {
         $have = if (Test-Path $part) { (Get-Item $part).Length } else { 0 }
         try {
             $req = [Net.HttpWebRequest]::Create($url)
-            $req.UserAgent = "BelonNewsSearch-Installer"
+            $req.UserAgent = "NewsSearch-Installer"
             $req.Timeout = 30000; $req.ReadWriteTimeout = 60000
             if ($have -gt 0) { $req.AddRange([long]$have) }
             $resp = $req.GetResponse()
@@ -165,7 +165,7 @@ function Install-Python {
     }
     Ok "assinatura digital válida: Python Software Foundation"
 
-    # a pasta é exclusiva do Belon News Search: substitui só uma cópia anterior incompleta dela mesma
+    # a pasta é exclusiva do News Search: substitui só uma cópia anterior incompleta dela mesma
     if (Test-Path $PyHome) { Remove-Item -Recurse -Force $PyHome }
     New-Item -ItemType Directory -Force (Split-Path $PyHome) | Out-Null
     Move-Item $tools $PyHome
@@ -178,7 +178,7 @@ function Install-Python {
 
 # ================================================================== execução
 try {
-    Write-Host "Belon News Search — instalação" -ForegroundColor White
+    Write-Host "News Search — instalação" -ForegroundColor White
     Write-Host "Pasta do projeto: $root"
 
     # ---------------------------------------------------------- 1. Python
@@ -255,7 +255,9 @@ try {
     Step 6 "Atalho na área de trabalho"
     if ($SemAtalho) { Info "pulado (-SemAtalho)" }
     else {
-        $lnk = Join-Path $PastaAtalho "Belon News Search.lnk"
+        $antigo = Join-Path $PastaAtalho "Belon News Search.lnk"   # nome anterior do projeto
+        if (Test-Path -LiteralPath $antigo) { Remove-Item -LiteralPath $antigo -Force }
+        $lnk = Join-Path $PastaAtalho "News Search.lnk"
         $ws = New-Object -ComObject WScript.Shell
         $s = $ws.CreateShortcut($lnk)
         $s.TargetPath = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
@@ -263,13 +265,13 @@ try {
         $s.WorkingDirectory = $root
         $s.WindowStyle = 7
         $s.IconLocation = "$env:SystemRoot\System32\shell32.dll,13"
-        $s.Description = "Belon News Search: inicia o motor local e abre a pesquisa no navegador"
+        $s.Description = "News Search: inicia o motor local e abre a pesquisa no navegador"
         $s.Save()
         Ok "criado: $lnk"
     }
 
     Write-Host ""
-    Write-Host "Instalação concluída. Abra o atalho 'Belon News Search' na área de trabalho." -ForegroundColor Green
+    Write-Host "Instalação concluída. Abra o atalho 'News Search' na área de trabalho." -ForegroundColor Green
     exit 0
 } catch {
     Write-Host ""

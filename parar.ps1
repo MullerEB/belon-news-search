@@ -1,4 +1,4 @@
-﻿# Belon News Search — encerra o motor iniciado pelo atalho (abrir.ps1). Uso: parar.cmd
+﻿# News Search — encerra o motor iniciado pelo atalho (abrir.ps1). Uso: parar.cmd
 $pidFile = Join-Path $PSScriptRoot "backend\data\server.pid"
 if (-not (Test-Path $pidFile)) { Write-Host "Nenhum motor iniciado pelo atalho."; exit 0 }
 $id = [int](Get-Content $pidFile -Raw)
