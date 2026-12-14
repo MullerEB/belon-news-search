@@ -17,6 +17,17 @@ cd ..; .\start.ps1
 .\collect.ps1
 ```
 
+Outro computador (sem pré-requisitos): `instalar.cmd` → `instalar.ps1`, 6 etapas idempotentes e retomáveis (downloads
+`.part` com HTTP Range em `%LOCALAPPDATA%\BelonNewsSearch\downloads`). Python: reutiliza 3.11–3.13 x64 (venv, PEP 514,
+`py`, PATH); senão, CPython oficial da PSF no nuget.org (versão e SHA-512 fixados em `instalar.ps1`; Authenticode PSF
+em python.exe/dlls) extraído em `%LOCALAPPDATA%\Programs\BelonNewsSearch\Python313`: sem MSI, PATH ou registro (o
+instalador .exe por usuário sobrescreveria a chave PEP 514 `HKCU\…\PythonCore\3.13` de outro Python, como o da
+Microsoft Store). Depois: venv, pip, modelos Argos (extração em pasta temporária e troca atômica), fastembed, atalho.
+Ao atualizar o Python: trocar `$PyVersion` e `$PySha512` (campo `packageHash` do catálogo nuget.org). O atalho e
+`abrir.cmd` sobem o servidor oculto se `/api/health` não responde (log/PID em `backend/data/`) e abrem o navegador;
+`parar.cmd` encerra. `-ExecutionPolicy Bypass` só no processo (políticas por GPO prevalecem). `frontend/dist` é
+versionado: após mudar a interface, `npm run build` e commitar o `dist`.
+
 Desenvolvimento da interface: `npm run dev` em `frontend/` (http://localhost:5173, proxy `/api` → :8000).
 
 Modelos locais (não versionados, ~400 MB):

@@ -1,7 +1,6 @@
-# ambiente e dependências locais
+# ambiente e dependências locais (frontend/dist É versionado: o outro computador não precisa de Node.js)
 backend/.venv/
 frontend/node_modules/
-frontend/dist/
 __pycache__/
 *.pyc
 

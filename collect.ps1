@@ -1,4 +1,4 @@
-# Coleta incremental opcional (alimenta o arquivo local de notícias). Pode ser agendada no Agendador de Tarefas.
+﻿# Coleta incremental opcional (alimenta o arquivo local de notícias). Pode ser agendada no Agendador de Tarefas.
 Set-Location (Join-Path $PSScriptRoot "backend")
 $env:PYTHONPATH = "."
 $env:PYTHONIOENCODING = "utf-8"
