@@ -4,12 +4,13 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import threading
 import uuid
 from collections import OrderedDict
 from datetime import date, datetime, timedelta
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -18,11 +19,13 @@ from .config import BASE_DIR, get_config
 from .engine.nlp import warmup
 from .engine.search import SearchJob
 from .fx import get_fx
+from . import updates
 from .store import get_store
 
-app = FastAPI(title="Global News Intelligence — Piloto", version="0.2")
+app = FastAPI(title="Belon News Search", version=updates.current_version())
 JOBS: "OrderedDict[str, SearchJob | dict]" = OrderedDict()
 MAX_RANGE_DAYS = 92
+DRAINING = {"on": False}  # atualização: não aceita novas pesquisas
 
 
 class SearchReq(BaseModel):
@@ -39,12 +42,21 @@ class SearchReq(BaseModel):
 async def _startup():
     get_store()
     threading.Thread(target=warmup, daemon=True).start()
+    asyncio.create_task(_bg_check())
+
+
+async def _bg_check():
+    try:
+        await updates.check()
+    except Exception:  # noqa: BLE001  falha de rede nunca impede o uso
+        pass
 
 
 @app.get("/api/catalog")
 def catalog():
     cfg = get_config()
     return {
+        "version": updates.current_version(),
         "timezone": cfg.settings["timezone"],
         "today": datetime.now(cfg.tz).date().isoformat(),
         "countries": [{"code": c.code, "name": c.name} for c in cfg.countries.values()],
@@ -84,6 +96,8 @@ def _key(n: dict) -> str:
 
 @app.post("/api/search")
 async def search(req: SearchReq):
+    if DRAINING["on"]:
+        raise HTTPException(503, "Atualização em andamento: o sistema reinicia em instantes.")
     n = _normalize(req)
     cfg = get_config()
     key = _key(n)
@@ -132,6 +146,79 @@ async def fx():
 
 @app.get("/api/health")
 def health():
+    return {"ok": True, "version": updates.current_version()}
+
+
+# ── atualização (GitHub Releases) ──
+LOOPBACK = {"127.0.0.1", "localhost"}
+
+
+def _local_ui(request: Request) -> None:
+    """Só a própria interface pode pedir (Host/Origin locais e cabeçalho próprio: bloqueia CSRF e DNS rebinding)."""
+    host = (request.headers.get("host") or "").rsplit(":", 1)[0]
+    origin = request.headers.get("origin")
+    o_host = origin.split("://", 1)[-1].rsplit(":", 1)[0] if origin else None
+    if host not in LOOPBACK or (origin and o_host not in LOOPBACK) or request.headers.get("x-belon") != "1":
+        raise HTTPException(403, "Requisição não autorizada.")
+
+
+def _updater(request: Request) -> None:
+    _local_ui(request)
+    if request.headers.get("x-update-token") != updates.TOKEN:
+        raise HTTPException(403, "Token inválido.")
+
+
+@app.get("/api/update/check")
+async def update_check(force: bool = False):
+    return await updates.check(force)
+
+
+@app.get("/api/update/progress")
+def update_progress():
+    return updates.progress()
+
+
+@app.post("/api/update/apply")
+def update_apply(request: Request):
+    _local_ui(request)
+    try:
+        return updates.start(request.url.port or 8000)
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(409, str(e)) from e
+
+
+@app.post("/api/update/ack")
+def update_ack(request: Request):
+    _local_ui(request)
+    updates.acknowledge()
+    return {"ok": True}
+
+
+@app.post("/api/update/drain")
+def update_drain(request: Request):
+    _updater(request)
+    DRAINING["on"] = True
+    running = sum(1 for j in JOBS.values() if not isinstance(j, dict) and j.status == "running")
+    return {"running": running}
+
+
+@app.post("/api/update/undrain")
+def update_undrain(request: Request):
+    _updater(request)
+    DRAINING["on"] = False
+    return {"ok": True}
+
+
+@app.post("/api/update/shutdown")
+def update_shutdown(request: Request):
+    """Encerra o motor de forma ordenada (banco fechado) para o atualizador substituir os arquivos."""
+    _updater(request)
+    DRAINING["on"] = True
+
+    def stop():
+        get_store().close()
+        os._exit(0)
+    threading.Timer(0.5, stop).start()
     return {"ok": True}
 
 

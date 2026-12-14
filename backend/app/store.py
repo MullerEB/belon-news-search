@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS robots (origin TEXT PRIMARY KEY, status INTEGER, body
 CREATE TABLE IF NOT EXISTS fx (code TEXT, day TEXT, value REAL, source TEXT, PRIMARY KEY (code, day));
 """
 
+# Migrações: acrescente ao fim (nunca altere as já publicadas). Ex.: "ALTER TABLE article ADD COLUMN x TEXT"
+_MIGRATIONS: list[str] = []
+
 
 class Store:
     def __init__(self, path: Path):
@@ -34,6 +37,27 @@ class Store:
         self._db.execute("PRAGMA synchronous=NORMAL")
         self._db.executescript(_SCHEMA)
         self._lock = threading.Lock()
+        self._migrate()
+
+    def _migrate(self):
+        """Migrações de versão (PRAGMA user_version), cada uma atômica. Falha impede a inicialização: o atualizador
+        então restaura o backup do banco e a versão anterior."""
+        v = self._db.execute("PRAGMA user_version").fetchone()[0]
+        for n, sql in enumerate(_MIGRATIONS[v:], v + 1):
+            self._db.execute("BEGIN")
+            try:
+                for stmt in filter(str.strip, sql.split(";")):
+                    self._db.execute(stmt)
+                self._db.execute(f"PRAGMA user_version = {n}")
+                self._db.execute("COMMIT")
+            except Exception:
+                self._db.execute("ROLLBACK")
+                raise
+
+    def close(self):
+        with self._lock:
+            self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            self._db.close()
 
     def _q(self, sql, args=()):
         with self._lock:

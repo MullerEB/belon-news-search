@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
 import {
   EMPTY_FILTERS,
   SPECIAL,
@@ -207,6 +208,7 @@ export default function App() {
   const [now, setNow] = useState(() => new Date());
   const timer = useRef(null);
   const { fx, failed: fxFailed } = useFx();
+  const upd = useUpdate();
 
   useEffect(() => {
     fetch("/api/catalog")
@@ -560,7 +562,9 @@ export default function App() {
 
         <footer className="mt-16 border-t-[3px] border-double border-ink py-4 text-center text-[10.5px] uppercase tracking-[0.16em] text-ink/45">
           Belon News Search · títulos e links dos próprios veículos · sem resumos nem conteúdo gerado
+          <VersionLine u={upd} version={catalog?.version} />
         </footer>
+        <UpdateLayer u={upd} />
       </div>
     </div>
   );

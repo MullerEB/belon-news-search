@@ -28,6 +28,19 @@ Ao atualizar o Python: trocar `$PyVersion` e `$PySha512` (campo `packageHash` do
 `parar.cmd` encerra. `-ExecutionPolicy Bypass` só no processo (políticas por GPO prevalecem). `frontend/dist` é
 versionado: após mudar a interface, `npm run build` e commitar o `dist`.
 
+Atualização (GitHub Releases): versão em `VERSION` (semver; rodapé e `/api/health`). `app/updates.py` consulta
+`/releases/latest` (sem token; cache 15 min + ETag; 403/429 respeitam `x-ratelimit-reset`; falha nunca bloqueia) e, no
+clique, inicia `backend/updater.py` (só biblioteca padrão, cópia em `data/update/run`, Python base do venv, processo
+destacado). O atualizador: manifesto assinado (Ed25519; chave pública em `updater.PUBLIC_KEY`, privada só no segredo
+`RELEASE_SIGNING_KEY` do ambiente `release`) → download retomável + SHA-256 → extração validada (Zip Slip, áreas
+protegidas, hash por arquivo) → venv novo só se `requirements.txt` mudou → drain (`/api/update/drain`, token) →
+shutdown → serve o progresso na mesma porta → backup (arquivos, venv, SQLite via API de backup) → aplica → reinicia e
+valida versão + `/api/catalog`; falha ⇒ rollback. Downgrade recusado; trava `data/update/update.lock`. POSTs exigem
+Host/Origin locais + `X-Belon: 1` (anti-CSRF). Migrações de banco: acrescentar em `store._MIGRATIONS` (user_version).
+Release: `.github/workflows/release.yml` (workflow_dispatch, só dono + main) usa `tools/release.py`
+(validate/audit/package/sign/verify). Testes: `python -m unittest discover -s tests`. Para testar o fluxo localmente,
+`BELON_UPDATE_API`/`BELON_UPDATE_PUBKEY` aceitam só 127.0.0.1.
+
 Desenvolvimento da interface: `npm run dev` em `frontend/` (http://localhost:5173, proxy `/api` → :8000).
 
 Modelos locais (não versionados, ~400 MB):

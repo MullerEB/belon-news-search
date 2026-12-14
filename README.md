@@ -13,7 +13,8 @@ Humanos, Economia, Notícias Positivas, Política e Geopolítica) em três colun
 
 Não é preciso instalar nada antes: nem Python, nem Node.js, nem ferramentas de desenvolvimento. Só é preciso internet.
 
-1. No GitHub, clique em **Code → Download ZIP** e extraia a pasta onde quiser manter o programa (ex.: Documentos).
+1. No GitHub, abra **Releases** e baixe `belon-news-search-X.Y.Z.zip` (ou use **Code → Download ZIP**). Extraia a
+   pasta onde quiser manter o programa (ex.: Documentos).
 2. Dê dois cliques em **`instalar.cmd`**. Se o Windows avisar que o arquivo veio da internet, confirme em
    "Executar". O instalador mostra o progresso em 6 etapas:
    1. **Python**: usa um Python 3.11–3.13 (64 bits) que já exista. Se não houver, baixa a distribuição oficial do
@@ -34,6 +35,34 @@ for corporativo e bloquear scripts ou downloads, ele para e avisa, sem tentar co
 > Abrir o arquivo HTML diretamente não funciona: a página precisa do motor local, que é quem faz as pesquisas.
 > Não mova a pasta depois de instalar (o atalho aponta para ela). Se mover, rode `instalar.cmd` de novo.
 > Para desinstalar: apague a pasta do projeto, o atalho e `%LOCALAPPDATA%\Programs\BelonNewsSearch`.
+
+## Atualizações
+
+Ao abrir o sistema, ele consulta em segundo plano o último release **estável** do GitHub (API pública, sem login).
+Se houver versão nova, aparece a janela **"Nova atualização disponível"**, com a versão instalada, a nova e as
+novidades. **Atualizar agora** faz tudo sozinho, com barra de progresso: baixa o pacote oficial, confere a assinatura
+digital e o SHA-256, aguarda pesquisas em andamento, faz backup (arquivos, ambiente Python e banco SQLite), aplica,
+reinicia e reabre o sistema. Se algo falhar, a versão anterior é restaurada automaticamente. **Mais tarde** adia até a
+próxima abertura. No rodapé ficam a versão instalada e **Verificar atualizações**. Sem internet, o sistema funciona
+normalmente. Histórico, cache, modelos, configurações editadas e o atalho são preservados. Os backups ficam em
+`backend/data/update/backups` (os dois mais recentes).
+
+Instalações feitas com `git clone` também são atualizadas (os arquivos rastreados ficam alterados no Git).
+
+### Publicar uma versão (mantenedor)
+
+1. Atualize `VERSION` (ex.: `1.1.0`) e a seção correspondente em `CHANGELOG.md`; faça commit e push na `main`.
+2. No GitHub: **Actions → Release → Run workflow** e informe a mesma versão.
+   O fluxo valida, audita arquivos e histórico contra credenciais, roda os testes, compila a interface, gera pacote,
+   manifesto, checksums e changelog, assina e publica o release. Pushes comuns nunca publicam.
+
+Configuração única no GitHub (**Settings**):
+- **Environments → New environment → `release`**: em *Deployment branches*, só `main`. Opcional: *Required reviewers*
+  (aprovação antes de publicar).
+- No ambiente `release`, **Environment secrets → `RELEASE_SIGNING_KEY`**: o conteúdo do arquivo de chave privada gerado
+  para este projeto (fora do repositório). Sem esse segredo nada é publicado. Guarde uma cópia segura da chave: se ela
+  for perdida, as instalações existentes não aceitarão versões assinadas com outra.
+- **Actions → General → Workflow permissions**: *Read repository contents* (o fluxo pede escrita só na publicação).
 
 Arquitetura, decisões e limitações: [CLAUDE.md](CLAUDE.md). Validação com testes reais:
 [docs/RELATORIO_VALIDACAO.md](docs/RELATORIO_VALIDACAO.md).
